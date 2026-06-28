@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CutOptima - Calculator Cutting Plan</title>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Premium Stylesheet -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="dark-mode"> <!-- Default to Dark Mode -->
+
+    <!-- Splash Screen Landing Animation -->
+    <div id="splashScreen" class="splash-screen">
+        <div class="splash-content">
+            <div class="splash-logo">
+                <svg viewBox="0 0 100 100" width="100%" height="100%" style="stroke-linecap: round; stroke-linejoin: round; fill: none; stroke: currentColor; stroke-width: 8;">
+                    <circle cx="33" cy="72" r="10" />
+                    <circle cx="67" cy="72" r="10" />
+                    <circle cx="50" cy="46" r="3.5" fill="currentColor" stroke="none" />
+                    <path d="M 61 62 C 55 54, 50 50, 50 46 L 40 18" />
+                    <path d="M 39 62 C 45 54, 50 50, 50 46 L 60 18" />
+                    <path d="M 60 18 L 74 18" />
+                    <path d="M 56 32 L 68 32" />
+                    <path d="M 52 46 L 66 46" />
+                </svg>
+            </div>
+            <h1 class="splash-title">CutOptima</h1>
+            <p class="splash-subtitle">Cutting Plan Optimizer</p>
+        </div>
+    </div>
+
+    <div class="app-container">
+        
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="logo-container">
+                <div class="logo-icon">
+                    <svg viewBox="0 0 100 100" width="100%" height="100%" style="stroke-linecap: round; stroke-linejoin: round; fill: none; stroke: currentColor; stroke-width: 8;">
+                        <circle cx="33" cy="72" r="10" />
+                        <circle cx="67" cy="72" r="10" />
+                        <circle cx="50" cy="46" r="3.5" fill="currentColor" stroke="none" />
+                        <path d="M 61 62 C 55 54, 50 50, 50 46 L 40 18" />
+                        <path d="M 39 62 C 45 54, 50 50, 50 46 L 60 18" />
+                        <path d="M 60 18 L 74 18" />
+                        <path d="M 56 32 L 68 32" />
+                        <path d="M 52 46 L 66 46" />
+                    </svg>
+                </div>
+                <div class="logo-text">
+                    <h2>CutOptima</h2>
+                    <p>Cutting Plan Calculator</p>
+                </div>
+            </div>
+            
+            <ul class="nav-menu">
+                <li id="nav2D" class="nav-item active" onclick="switchTab('2d')">
+                    <i class="fas fa-layer-group"></i>
+                    <span>2D Plat / Sheet</span>
+                </li>
+                <li id="nav1D" class="nav-item" onclick="switchTab('1d')">
+                    <i class="fas fa-cubes"></i>
+                    <span>1D Besi / Bar</span>
+                </li>
+                <li id="navTutorial" class="nav-item tutorial-btn" onclick="showTutorial()">
+                    <i class="fas fa-question-circle"></i>
+                    <span>Tutorial Pengisian</span>
+                </li>
+            </ul>
+            
+            <div class="sidebar-footer">
+                <button id="themeToggleBtn" class="theme-toggle-btn" onclick="toggleTheme()">
+                    <i id="themeToggleIcon" class="fas fa-sun"></i>
+                    <span id="themeToggleText">Mode Terang</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            
+
+
+            <!-- ================= TAB PANEL 2D PLAT ================= -->
+            <div id="panel2D" class="tab-panel active">
+                
+                <!-- Left Column: Input Settings -->
+                <section class="glass-card">
+                    <div class="form-section-title">
+                        <i class="fas fa-cog"></i>
+                        <span>Ukuran Plat Utama</span>
+                    </div>
+                    
+                    <div class="input-row-grid">
+                        <div class="form-group">
+                            <label for="sheetWidth">Panjang Plat (W)</label>
+                            <div class="input-with-unit">
+                                <input type="number" id="sheetWidth" value="2440" min="1">
+                                <span class="input-unit">mm</span>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="sheetHeight">Lebar Plat (H)</label>
+                            <div class="input-with-unit">
+                                <input type="number" id="sheetHeight" value="1220" min="1">
+                                <span class="input-unit">mm</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="kerf2D">Lebar Potong Pisau (Kerf)</label>
+                        <div class="input-with-unit">
+                            <input type="number" id="kerf2D" value="3" min="0" step="0.5">
+                            <span class="input-unit">mm</span>
+                        </div>
+                    </div>
+
+                    <div class="form-section-title" style="margin-top: 24px;">
+                        <i class="fas fa-list"></i>
+                        <span>Daftar Potongan Dibutuhkan</span>
+                    </div>
+
+                    <!-- Items Input Table -->
+                    <div class="items-table-container">
+                        <table class="items-table" id="table2D">
+                            <thead>
+                                <tr>
+                                    <th>Label</th>
+                                    <th>P (mm)</th>
+                                    <th>L (mm)</th>
+                                    <th>Qty</th>
+                                    <th style="text-align: center;" title="Bisa diputar 90 derajat?">Rotasi</th>
+                                    <th style="width: 40px;"></th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbody2D">
+                                <!-- Default rows -->
+                                <tr>
+                                    <td><input type="text" value="Potongan A" placeholder="Label"></td>
+                                    <td><input type="number" value="1000" min="1"></td>
+                                    <td><input type="number" value="500" min="1"></td>
+                                    <td><input type="number" value="4" min="1"></td>
+                                    <td style="text-align: center;"><input type="checkbox" checked></td>
+                                    <td>
+                                        <button class="btn-delete-row" onclick="deleteRow(this)"><i class="fas fa-trash-alt"></i></button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><input type="text" value="Potongan B" placeholder="Label"></td>
+                                    <td><input type="number" value="600" min="1"></td>
+                                    <td><input type="number" value="400" min="1"></td>
+                                    <td><input type="number" value="8" min="1"></td>
+                                    <td style="text-align: center;"><input type="checkbox" checked></td>
+                                    <td>
+                                        <button class="btn-delete-row" onclick="deleteRow(this)"><i class="fas fa-trash-alt"></i></button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="button-row">
+                        <button class="btn-secondary" onclick="addRow2D()">
+                            <i class="fas fa-plus"></i> Tambah Item
+                        </button>
+                        <button class="btn-secondary" onclick="clearTable('tbody2D')">
+                            <i class="fas fa-sync-alt"></i> Reset
+                        </button>
+                    </div>
+
+                    <button class="btn-primary" onclick="calculate2D()">
+                        <i class="fas fa-calculator"></i> Kalkulasi Plat
+                    </button>
+                </section>
+
+                <!-- Right Column: Visualizer Output & Statistics -->
+                <section class="output-section">
+                    
+                    <!-- Metrics Summary Dashboard -->
+                    <div class="metrics-grid">
+                        <div class="metric-card">
+                            <div class="metric-icon" style="background: linear-gradient(135deg, #3b82f6, #1d4ed8);">
+                                <i class="fas fa-copy"></i>
+                            </div>
+                            <div class="metric-info">
+                                <span class="metric-title">Total Plat</span>
+                                <span class="metric-value" id="statSheetsUsed">0</span>
+                            </div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-icon" style="background: linear-gradient(135deg, #10b981, #047857);">
+                                <i class="fas fa-chart-line"></i>
+                            </div>
+                            <div class="metric-info">
+                                <span class="metric-title">Efisiensi</span>
+                                <span class="metric-value" id="statEfficiency2D">0.0%</span>
+                            </div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-icon" style="background: linear-gradient(135deg, #f59e0b, #d97706);">
+                                <i class="fas fa-th"></i>
+                            </div>
+                            <div class="metric-info">
+                                <span class="metric-title">Cut Sukses</span>
+                                <span class="metric-value" id="statCuts2D">0</span>
+                            </div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-icon" style="background: linear-gradient(135deg, #8b5cf6, #6d28d9);">
+                                <i class="fas fa-recycle"></i>
+                            </div>
+                            <div class="metric-info">
+                                <span class="metric-title">Sisa (Scrap)</span>
+                                <span class="metric-value" id="statWasteArea">0.00 m²</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Unfit Items Alert Panel -->
+
+                    <!-- Unfit Items Alert Panel -->
+                    <div id="unfitAlert2D" style="display: none;"></div>
+
+                    <!-- Layout View Cards -->
+                    <div class="glass-card output-card">
+                        <div class="output-header">
+                            <div style="display: flex; flex-direction: column; gap: 4px;">
+                                <h2>Visualisasi Ploting Nesting Plat (2D)</h2>
+                                <span class="text-secondary" style="font-size: 0.8rem; font-weight: 500;">
+                                    <i class="fas fa-info-circle"></i> Arahkan kursor ke potongan untuk detail posisi.
+                                </span>
+                            </div>
+                            <div class="export-button-group">
+                                <button class="btn-export" onclick="exportCSV2D()" title="Ekspor ke CSV">
+                                    <i class="fas fa-file-csv"></i> CSV
+                                </button>
+                                <button class="btn-export" onclick="exportPDF()" title="Cetak PDF Laporan Kerja">
+                                    <i class="fas fa-file-pdf"></i> PDF
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="output-container-scroll" id="visualizerContainer2D">
+                            <!-- Canvas drawings will be appended here -->
+                            <div class="empty-state">
+                                <i class="fas fa-layer-group"></i>
+                                <p>Belum ada data untuk divisualisasikan. Masukkan ukuran material dan klik Kalkulasi.</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- ================= TAB PANEL 1D SQUARE BAR ================= -->
+            <div id="panel1D" class="tab-panel">
+                
+                <!-- Left Column: Input Settings -->
+                <section class="glass-card">
+                    <div class="form-section-title">
+                        <i class="fas fa-cog"></i>
+                        <span>Ukuran Batang Besi Utama</span>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="stockLength">Panjang Standard Batang</label>
+                        <div class="input-with-unit">
+                            <input type="number" id="stockLength" value="6000" min="1">
+                            <span class="input-unit">mm</span>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="kerf1D">Lebar Potong Pisau (Kerf)</label>
+                        <div class="input-with-unit">
+                            <input type="number" id="kerf1D" value="3" min="0" step="0.5">
+                            <span class="input-unit">mm</span>
+                        </div>
+                    </div>
+
+                    <div class="form-section-title" style="margin-top: 24px;">
+                        <i class="fas fa-list"></i>
+                        <span>Daftar Panjang Pemotongan</span>
+                    </div>
+
+                    <!-- Items Input Table -->
+                    <div class="items-table-container">
+                        <table class="items-table" id="table1D">
+                            <thead>
+                                <tr>
+                                    <th>Label</th>
+                                    <th>Panjang (mm)</th>
+                                    <th>Jumlah (Qty)</th>
+                                    <th style="width: 40px;"></th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbody1D">
+                                <!-- Default rows -->
+                                <tr>
+                                    <td><input type="text" value="Besi A" placeholder="Label"></td>
+                                    <td><input type="number" value="2000" min="1"></td>
+                                    <td><input type="number" value="5" min="1"></td>
+                                    <td>
+                                        <button class="btn-delete-row" onclick="deleteRow(this)"><i class="fas fa-trash-alt"></i></button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><input type="text" value="Besi B" placeholder="Label"></td>
+                                    <td><input type="number" value="1500" min="1"></td>
+                                    <td><input type="number" value="6" min="1"></td>
+                                    <td>
+                                        <button class="btn-delete-row" onclick="deleteRow(this)"><i class="fas fa-trash-alt"></i></button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><input type="text" value="Besi C" placeholder="Label"></td>
+                                    <td><input type="number" value="800" min="1"></td>
+                                    <td><input type="number" value="10" min="1"></td>
+                                    <td>
+                                        <button class="btn-delete-row" onclick="deleteRow(this)"><i class="fas fa-trash-alt"></i></button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="button-row">
+                        <button class="btn-secondary" onclick="addRow1D()">
+                            <i class="fas fa-plus"></i> Tambah Item
+                        </button>
+                        <button class="btn-secondary" onclick="clearTable('tbody1D')">
+                            <i class="fas fa-sync-alt"></i> Reset
+                        </button>
+                    </div>
+
+                    <button class="btn-primary" onclick="calculate1D()">
+                        <i class="fas fa-calculator"></i> Kalkulasi Batang
+                    </button>
+                </section>
+
+                <!-- Right Column: Visualizer Output & Statistics -->
+                <section class="output-section">
+                    
+                    <!-- Metrics Summary Dashboard -->
+                    <div class="metrics-grid">
+                        <div class="metric-card">
+                            <div class="metric-icon" style="background: linear-gradient(135deg, #3b82f6, #1d4ed8);">
+                                <i class="fas fa-bars"></i>
+                            </div>
+                            <div class="metric-info">
+                                <span class="metric-title">Total Batang</span>
+                                <span class="metric-value" id="statBarsUsed">0</span>
+                            </div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-icon" style="background: linear-gradient(135deg, #10b981, #047857);">
+                                <i class="fas fa-chart-line"></i>
+                            </div>
+                            <div class="metric-info">
+                                <span class="metric-title">Efisiensi</span>
+                                <span class="metric-value" id="statEfficiency1D">0.0%</span>
+                            </div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-icon" style="background: linear-gradient(135deg, #f59e0b, #d97706);">
+                                <i class="fas fa-hashtag"></i>
+                            </div>
+                            <div class="metric-info">
+                                <span class="metric-title">Cut Sukses</span>
+                                <span class="metric-value" id="statCuts1D">0</span>
+                            </div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-icon" style="background: linear-gradient(135deg, #8b5cf6, #6d28d9);">
+                                <i class="fas fa-cut"></i>
+                            </div>
+                            <div class="metric-info">
+                                <span class="metric-title">Sisa (Scrap)</span>
+                                <span class="metric-value" id="statWasteLength">0 mm</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Unfit Items Alert Panel -->
+
+                    <!-- Unfit Items Alert Panel -->
+                    <div id="unfitAlert1D" style="display: none;"></div>
+
+                    <!-- Layout View Cards -->
+                    <div class="glass-card output-card">
+                        <div class="output-header">
+                            <div style="display: flex; flex-direction: column; gap: 4px;">
+                                <h2>Visualisasi Pemotongan Batang (1D)</h2>
+                                <span class="text-secondary" style="font-size: 0.8rem; font-weight: 500;">
+                                    <i class="fas fa-info-circle"></i> Arahkan kursor ke blok untuk melihat letak titik potong.
+                                </span>
+                            </div>
+                            <div class="export-button-group">
+                                <button class="btn-export" onclick="exportCSV1D()" title="Ekspor ke CSV">
+                                    <i class="fas fa-file-csv"></i> CSV
+                                </button>
+                                <button class="btn-export" onclick="exportPDF()" title="Cetak PDF Laporan Kerja">
+                                    <i class="fas fa-file-pdf"></i> PDF
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="output-container-scroll" id="visualizerContainer1D">
+                            <!-- Visual bars will be appended here -->
+                            <div class="empty-state">
+                                <i class="fas fa-cubes"></i>
+                                <p>Belum ada data untuk divisualisasikan. Masukkan ukuran material dan klik Kalkulasi.</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+            
+        </main>
+    </div>
+
+    <!-- Guided Onboarding Tour Elements -->
+    <div id="tourBackdrop" class="tour-backdrop" style="display: none;" onclick="endTour()"></div>
+    <div id="tourTooltip" class="tour-tooltip" style="display: none;">
+        <div class="tour-tooltip-header">
+            <span id="tourStepIndicator">Step 1 of 5</span>
+            <button class="modal-close" style="font-size: 1.25rem; color: var(--text-muted);" onclick="endTour()">&times;</button>
+        </div>
+        <div class="tour-tooltip-title" id="tourTitle">Judul Langkah</div>
+        <div class="tour-tooltip-body" id="tourBody">Deskripsi instruksi langkah demi langkah...</div>
+        <div class="tour-tooltip-buttons">
+            <button id="btnTourPrev" class="tour-btn-sm btn-secondary" style="margin-top: 0;" onclick="prevTourStep()">
+                <i class="fas fa-chevron-left"></i> Kembali
+            </button>
+            <button id="btnTourNext" class="tour-btn-sm btn-primary" style="margin-top: 0; width: auto;" onclick="nextTourStep()">
+                Lanjut <i class="fas fa-chevron-right"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Script imports -->
+    <script src="algorithms.js"></script>
+    <script src="visualizer.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
